@@ -1,12 +1,12 @@
 import { createBrowserClient } from '@supabase/ssr';
+import { getSupabaseConfig } from './config';
 
 export function createClient() {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-
-  // Keep Next.js static prerendering safe when Vercel env vars are not configured.
-  // The page renders a configuration message instead of throwing during build.
-  if (!url || !key) return null;
-
-  return createBrowserClient(url, key);
+  try {
+    const { url, publishableKey } = getSupabaseConfig();
+    return createBrowserClient(url, publishableKey);
+  } catch {
+    // A página de login pode exibir uma mensagem de configuração sem quebrar o build.
+    return null;
+  }
 }
