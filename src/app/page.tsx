@@ -101,7 +101,7 @@ export default function Home() {
   }
   async function createProviderDuringReceipt(){
     if(!supabase){setError('Supabase não configurado.');return;}
-    const cpf=inlineProvider.cpf.replace(/\\D/g,'');
+    const cpf=inlineProvider.cpf.replace(/\D/g,'');
     if(!inlineProvider.full_name.trim()){setError('Informe o nome completo do prestador.');return;}
     if(cpf.length!==11){setError('Informe um CPF com 11 dígitos.');return;}
     setInlineProviderBusy(true);setError('');
