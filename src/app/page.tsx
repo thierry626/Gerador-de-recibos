@@ -23,6 +23,7 @@ export default function Home() {
   const [showInlineProvider,setShowInlineProvider] = useState(false);
   const [inlineProvider,setInlineProvider] = useState({full_name:'',cpf:'',phone:'',default_daily_rate:''});
   const [inlineProviderBusy,setInlineProviderBusy] = useState(false);
+  const [providerSearch,setProviderSearch] = useState('');
   const [receipt,setReceipt] = useState({provider_id:'',description:'',signature_mode:'manual'});
   const [dailyEntries,setDailyEntries] = useState<DailyEntry[]>([{id:'1',service_date:localDateInputValue(),daily_rate:''}]);
   const [printReceipt,setPrintReceipt] = useState<PrintableReceipt|null>(null);
