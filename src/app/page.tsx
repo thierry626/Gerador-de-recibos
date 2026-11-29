@@ -52,12 +52,23 @@ export default function Home() {
     finally { setLoading(false); }
   },[supabase]);
   useEffect(()=>{
-    void load();
-    if (!supabase) return;
+    let active = true;
+    const initialize = async () => {
+      // Wait until the effect has completed before starting the stateful load.
+      await Promise.resolve();
+      if (!active) return;
+      await load();
+    };
+    void initialize();
+
+    if (!supabase) return () => { active = false; };
     const {data:{subscription}} = supabase.auth.onAuthStateChange((event) => {
       if (event === 'SIGNED_OUT') { setUser(null); setProviders([]); setReceipts([]); }
     });
-    return () => subscription.unsubscribe();
+    return () => {
+      active = false;
+      subscription.unsubscribe();
+    };
   },[load,supabase]);
   async function login(e:React.FormEvent){e.preventDefault();if(!supabase){setError('Supabase não configurado. Verifique as variáveis de ambiente na Vercel.');return;}setBusy(true);setError('');try{const {error:e2}=await supabase.auth.signInWithPassword({email,password});if(e2)throw e2;await load();}catch(err){setError(err instanceof Error?err.message:'Não foi possível entrar.');}finally{setBusy(false);}}
   async function logout(){if(!supabase)return;setBusy(true);try{const {error:e}=await supabase.auth.signOut();if(e)throw e;setUser(null);setProviders([]);setReceipts([]);}catch(err){setError(err instanceof Error?err.message:'Não foi possível sair.');}finally{setBusy(false);}}
