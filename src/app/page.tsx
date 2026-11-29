@@ -10,6 +10,24 @@ type Tab = 'overview' | 'receipts' | 'providers';
 type DailyEntry = { id: string; service_date: string; daily_rate: string };
 type PrintableReceipt = { receipt_number: string | number; provider_name: string; provider_cpf: string; description: string; entries: DailyEntry[]; total: number; issued_at: string; company: string };
 const money = (n: number) => new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(Number(n)||0);
+const amountInWords = (amount: number): string => {
+  const units = ['zero','um','dois','três','quatro','cinco','seis','sete','oito','nove','dez','onze','doze','treze','quatorze','quinze','dezesseis','dezessete','dezoito','dezenove'];
+  const tens = ['','','vinte','trinta','quarenta','cinquenta','sessenta','setenta','oitenta','noventa'];
+  const hundreds = ['','cento','duzentos','trezentos','quatrocentos','quinhentos','seiscentos','setecentos','oitocentos','novecentos'];
+  const words = (n: number): string => {
+    if (n < 20) return units[n];
+    if (n < 100) return tens[Math.floor(n/10)] + (n%10 ? ' e ' + units[n%10] : '');
+    if (n === 100) return 'cem';
+    if (n < 1000) return hundreds[Math.floor(n/100)] + (n%100 ? ' e ' + words(n%100) : '');
+    if (n < 1000000) return words(Math.floor(n/1000)) + ' mil' + (n%1000 ? (n%1000 < 100 ? ' e ' : ' ') + words(n%1000) : '');
+    return String(n);
+  };
+  const centsTotal = Math.round((Number(amount)||0)*100);
+  const reais = Math.floor(centsTotal/100), cents = centsTotal%100;
+  const realText = reais === 1 ? 'um real' : words(reais) + ' reais';
+  const centsText = cents ? (cents === 1 ? 'um centavo' : words(cents) + ' centavos') : '';
+  return centsText ? realText + ' e ' + centsText : realText;
+};
 const localDateInputValue = () => { const date = new Date(); const offset = date.getTimezoneOffset(); return new Date(date.getTime() - offset * 60_000).toISOString().slice(0,10); };
 
 export default function Home() {
