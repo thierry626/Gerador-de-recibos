@@ -10,7 +10,11 @@ type Tab = 'overview' | 'receipts' | 'providers';
 type DailyEntry = { id: string; service_date: string; daily_rate: string };
 type PrintableReceipt = { receipt_number: string | number; provider_name: string; provider_cpf: string; description: string; entries: DailyEntry[]; total: number; issued_at: string; company: string };
 const money = (n: number) => new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(Number(n)||0);
-const formatCpf = (cpf: string): string => { const digits=cpf.replace(/\\D/g,''); return digits.length===11 ? digits.replace(/^(\\d{3})(\\d{3})(\\d{3})(\\d{2})$/,'$1.$2.$3-$4') : cpf; };\nconst amountInWords = (amount: number): string => {
+const formatCpf = (cpf: string): string => {
+  const digits = cpf.replace(/\D/g, '');
+  return digits.length === 11 ? digits.replace(/^(\d{3})(\d{3})(\d{3})(\d{2})$/, '$1.$2.$3-$4') : cpf;
+};
+const amountInWords = (amount: number): string => {
   const units = ['zero','um','dois','três','quatro','cinco','seis','sete','oito','nove','dez','onze','doze','treze','quatorze','quinze','dezesseis','dezessete','dezoito','dezenove'];
   const tens = ['','','vinte','trinta','quarenta','cinquenta','sessenta','setenta','oitenta','noventa'];
   const hundreds = ['','cento','duzentos','trezentos','quatrocentos','quinhentos','seiscentos','setecentos','oitocentos','novecentos'];
@@ -20,6 +24,7 @@ const formatCpf = (cpf: string): string => { const digits=cpf.replace(/\\D/g,'')
     if (n === 100) return 'cem';
     if (n < 1000) return hundreds[Math.floor(n/100)] + (n%100 ? ' e ' + words(n%100) : '');
     if (n < 1000000) return (Math.floor(n/1000) === 1 ? 'mil' : words(Math.floor(n/1000)) + ' mil') + (n%1000 ? (n%1000 < 100 ? ' e ' : ' ') + words(n%1000) : '');
+    if (n < 1000000000) return words(Math.floor(n/1000000)) + (Math.floor(n/1000000) === 1 ? ' milhão' : ' milhões') + (n%1000000 ? (n%1000000 < 100 ? ' e ' : ' ') + words(n%1000000) : '');
     return String(n);
   };
   const centsTotal = Math.round((Number(amount)||0)*100);
