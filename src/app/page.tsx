@@ -24,7 +24,7 @@ export default function Home() {
   const [dailyEntries,setDailyEntries] = useState<DailyEntry[]>([{id:'1',service_date:localDateInputValue(),daily_rate:''}]);
   const [printReceipt,setPrintReceipt] = useState<PrintableReceipt|null>(null);
   const dailyTotal = dailyEntries.reduce((sum,item)=>sum+Math.max(0,Number(item.daily_rate)||0),0);
-  const addDailyEntry = () => setDailyEntries(items=>[...items,{id:crypto.randomUUID(),service_date:new Date().toISOString().slice(0,10),daily_rate:''}]);
+  const addDailyEntry = () => setDailyEntries(items=>[...items,{id:crypto.randomUUID(),service_date:localDateInputValue(),daily_rate:''}]);
   const updateDailyEntry = (id:string,field:'service_date'|'daily_rate',value:string) => setDailyEntries(items=>items.map(item=>item.id===id?{...item,[field]:value}:item));
   const removeDailyEntry = (id:string) => setDailyEntries(items=>items.length>1?items.filter(item=>item.id!==id):items);
   const load = useCallback(async () => {
@@ -110,7 +110,7 @@ export default function Home() {
       if(receiptError)throw new Error('Recibo registrado, mas não foi possível carregar seus dados: '+receiptError.message);
       setPrintReceipt({receipt_number:createdReceipt.receipt_number,provider_name:createdReceipt.provider_name_snapshot,description:receipt.description.trim(),entries:dailyEntries.map(item=>({...item})),total:Number(createdReceipt.total_amount),issued_at:createdReceipt.issued_at,company});
       setNotice('Recibo emitido e registrado.');setModal(null);setReceipt({provider_id:'',description:'',signature_mode:'manual'});
-      setDailyEntries([{id:crypto.randomUUID(),service_date:new Date().toISOString().slice(0,10),daily_rate:''}]);
+      setDailyEntries([{id:crypto.randomUUID(),service_date:localDateInputValue(),daily_rate:''}]);
       await load();
     } catch(err) { setError(err instanceof Error?err.message:'Não foi possível emitir o recibo.'); }
     finally { setBusy(false); }
