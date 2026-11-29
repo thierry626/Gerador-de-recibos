@@ -8,7 +8,7 @@ type Provider = { id: string; full_name: string; cpf: string; phone: string | nu
 type Receipt = { id: string; provider_id: string; receipt_number: number; description: string; total_amount: number; status: string; issued_at: string; provider_name_snapshot: string; daily_count: number };
 type Tab = 'overview' | 'receipts' | 'providers';
 type DailyEntry = { id: string; service_date: string; daily_rate: string };
-type PrintableReceipt = { receipt_number: string | number; provider_name: string; description: string; entries: DailyEntry[]; total: number; issued_at: string; company: string };
+type PrintableReceipt = { receipt_number: string | number; provider_name: string; provider_cpf: string; description: string; entries: DailyEntry[]; total: number; issued_at: string; company: string };
 const money = (n: number) => new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(Number(n)||0);
 const localDateInputValue = () => { const date = new Date(); const offset = date.getTimezoneOffset(); return new Date(date.getTime() - offset * 60_000).toISOString().slice(0,10); };
 
@@ -208,7 +208,7 @@ export default function Home() {
       const {data:createdReceipt,error:receiptError}=await supabase.from('receipts')
         .select('id,receipt_number,issued_at,provider_name_snapshot,total_amount,daily_count').eq('id',createdId).single();
       if(receiptError)throw new Error('Recibo registrado, mas não foi possível carregar seus dados: '+receiptError.message);
-      setPrintReceipt({receipt_number:createdReceipt.receipt_number,provider_name:createdReceipt.provider_name_snapshot,description:receipt.description.trim(),entries:dailyEntries.map(item=>({...item})),total:Number(createdReceipt.total_amount),issued_at:createdReceipt.issued_at,company});
+      setPrintReceipt({receipt_number:createdReceipt.receipt_number,provider_name:createdReceipt.provider_name_snapshot,provider_cpf:selectedProvider.cpf,description:receipt.description.trim(),entries:dailyEntries.map(item=>({...item})),total:Number(createdReceipt.total_amount),issued_at:createdReceipt.issued_at,company});
       setNotice('Recibo emitido e registrado.');setModal(null);setReceipt({provider_id:'',description:'',signature_mode:'manual'});
       setDailyEntries([{id:crypto.randomUUID(),service_date:localDateInputValue(),daily_rate:''}]);
       await load();
