@@ -147,7 +147,15 @@ export default function Home() {
       setReceipts(items=>items.filter(item=>item.id!==receiptToDelete.id));
       setNotice('Recibo excluído com sucesso.');
       setReceiptToDelete(null);
-    } catch(err) { setError(err instanceof Error?err.message:'Não foi possível excluir o recibo.'); }
+    } catch(err) {
+      // Supabase PostgREST errors are plain objects, not always Error instances.
+      // Preserve the database message so RLS/FK failures can be diagnosed in the UI.
+      const dbError = err && typeof err === 'object' ? err as { message?: unknown; details?: unknown; hint?: unknown; code?: unknown } : null;
+      const parts = [dbError?.message, dbError?.details, dbError?.hint]
+        .filter((value): value is string => typeof value === 'string' && value.trim().length > 0);
+      const code = typeof dbError?.code === 'string' ? ` (${dbError.code})` : '';
+      setError(parts.length ? `Falha ao excluir o recibo${code}: ${parts.join(' — ')}` : err instanceof Error ? err.message : 'Não foi possível excluir o recibo. Consulte os logs do banco de dados.');
+    }
     finally { setDeletingReceipt(false); }
   }
   async function saveReceipt(e:React.FormEvent){
