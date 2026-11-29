@@ -32,7 +32,9 @@ export default function Home() {
     if (!supabase) { setError('Supabase não configurado. Cadastre NEXT_PUBLIC_SUPABASE_URL e NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY na Vercel.'); setLoading(false); return; }
     try {
       const {data:{user:u},error:authError} = await supabase.auth.getUser();
-      if (authError) throw authError;
+      // An unauthenticated visitor has no session yet; this is the normal login state.
+      // Only surface authentication errors other than the expected missing-session case.
+      if (authError && authError.name !== 'AuthSessionMissingError') throw authError;
       if (!u) { setUser(null); setProviders([]); setReceipts([]); setLoading(false); return; }
       setUser(u.email || 'Usuário');
       const {data:m,error:e} = await supabase.from('company_members').select('company_id').eq('user_id',u.id).eq('active',true).limit(1).maybeSingle();
