@@ -109,7 +109,7 @@ export default function SettingsPanel({ isAdmin }: { isAdmin: boolean }) {
         <label>Nome completo<input value={draft.full_name} onChange={e => setDraft({ ...draft, full_name: e.target.value })} required/></label>
         <label>E-mail de acesso<input type="email" autoComplete="email" value={draft.email} onChange={e => setDraft({ ...draft, email: e.target.value })} required/></label>
         <label>Senha inicial<input type="password" autoComplete="new-password" minLength={8} value={draft.password} onChange={e => setDraft({ ...draft, password: e.target.value })} required/></label>
-        <label>Perfil<select value={draft.role} onChange={e => setDraft({ ...draft, role: e.target.value as 'admin' | 'operator' })}><option value="operator">Operador</option><option value="admin">Administrador</option><option value="reader">Leitor (somente consulta)</option></select></label>
+        <label>Perfil<select value={draft.role} onChange={e => setDraft({ ...draft, role: e.target.value as 'admin' | 'operator' | 'reader' })}><option value="operator">Operador</option><option value="admin">Administrador</option><option value="reader">Leitor (somente consulta)</option></select></label>
         <button className="primary" disabled={saving}>{saving ? 'Criando...' : 'Criar usuário e login'}</button>
       </form>}
       {loadingUsers ? <p className="empty">Carregando usuários...</p> : <div className="table-wrap"><table><thead><tr><th>USUÁRIO</th><th>PERFIL</th><th>ÚLTIMO LOGIN</th><th>STATUS</th><th>AÇÕES</th></tr></thead><tbody>
