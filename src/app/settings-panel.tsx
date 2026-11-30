@@ -23,7 +23,7 @@ export default function SettingsPanel({ isAdmin }: { isAdmin: boolean }) {
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const [showCreate, setShowCreate] = useState(false);
-  const [draft, setDraft] = useState({ full_name: '', email: '', password: '', role: 'operator' as 'admin' | 'operator' | 'reader' | 'reader' });
+  const [draft, setDraft] = useState({ full_name: '', email: '', password: '', role: 'operator' as 'admin' | 'operator' | 'reader' });
 
   const loadUsers = useCallback(async () => {
     setLoadingUsers(true); setError('');
@@ -113,10 +113,10 @@ export default function SettingsPanel({ isAdmin }: { isAdmin: boolean }) {
         <button className="primary" disabled={saving}>{saving ? 'Criando...' : 'Criar usuário e login'}</button>
       </form>}
       {loadingUsers ? <p className="empty">Carregando usuários...</p> : <div className="table-wrap"><table><thead><tr><th>USUÁRIO</th><th>PERFIL</th><th>ÚLTIMO LOGIN</th><th>STATUS</th><th>AÇÕES</th></tr></thead><tbody>
-        {users.map(user => <tr key={user.id}><td><b>{user.full_name || user.email}</b><br/>{user.email}</td>
-          <td><select aria-label={'Perfil de '+user.email} value={user.role} onChange={e => void updateUser(user.id, { role: e.target.value as 'admin' | 'operator' })}><option value="operator">Operador</option><option value="admin">Administrador</option><option value="reader">Leitor</option></select></td>
+        {users.map(user => <tr key={user.id}><td><b>{user.full_name || user.email}</b><br/>{user.email}<br/><button className="link" type="button" onClick={() => { const name = window.prompt('Nome completo', user.full_name); if (name !== null && name.trim()) void updateUser(user.id, { full_name: name.trim() }); }}>Editar nome</button></td>
+          <td><select aria-label={'Perfil de '+user.email} value={user.role} onChange={e => void updateUser(user.id, { role: e.target.value as 'admin' | 'operator' | 'reader' })}><option value="operator">Operador</option><option value="admin">Administrador</option><option value="reader">Leitor</option></select></td>
           <td>{dateTime(user.last_sign_in_at)}</td><td><span className={user.active ? 'status' : 'status status-inactive'}>{user.active ? 'Ativo' : 'Inativo'}</span></td>
-          <td><button className="link" disabled={!user.active} onClick={() => void deactivateUser(user.id)}>Desativar</button></td>
+          <td><button className="link" onClick={() => void updateUser(user.id, { active: !user.active })}>{user.active ? 'Desativar' : 'Reativar'}</button>{user.active&&<button className="link" onClick={() => void deactivateUser(user.id)}>Remover acesso</button>}</td>
         </tr>)}
         {users.length === 0 && <tr><td colSpan={5}>Nenhum usuário vinculado.</td></tr>}
       </tbody></table></div>}
