@@ -31,6 +31,16 @@ const amountInWords = (amount: number): string => {
     if (n === 100) return 'cem';
     if (n < 1000) return hundreds[Math.floor(n/100)] + (n%100 ? ' e ' + words(n%100) : '');
     if (n < 1000000) return (Math.floor(n/1000) === 1 ? 'mil' : words(Math.floor(n/1000)) + ' mil') + (n%1000 ? (n%1000 < 100 ? ' e ' : ' ') + words(n%1000) : '');
+    if (n < 1000000000) {
+      const millions = Math.floor(n / 1000000), remainder = n % 1000000;
+      const prefix = millions === 1 ? 'um milhão' : words(millions) + ' milhões';
+      return prefix + (remainder ? (remainder < 100 ? ' e ' : ' ') + words(remainder) : '');
+    }
+    if (n < 1000000000000) {
+      const billions = Math.floor(n / 1000000000), remainder = n % 1000000000;
+      const prefix = billions === 1 ? 'um bilhão' : words(billions) + ' bilhões';
+      return prefix + (remainder ? (remainder < 100 ? ' e ' : ' ') + words(remainder) : '');
+    }
     return String(n);
   };
   const centsTotal = Math.round((Number(amount)||0)*100);
