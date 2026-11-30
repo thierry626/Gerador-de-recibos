@@ -5,7 +5,7 @@ import { createClient } from '@/lib/supabase/client';
 import { KeyRound, Plus, RefreshCw, ShieldCheck, UserCog, Users } from 'lucide-react';
 
 type ManagedUser = {
-  id: string; email: string; full_name: string; role: 'admin' | 'operator';
+  id: string; email: string; full_name: string; role: 'admin' | 'operator' | 'reader';
   active: boolean; created_at: string; last_sign_in_at: string | null;
 };
 
@@ -23,7 +23,7 @@ export default function SettingsPanel({ isAdmin }: { isAdmin: boolean }) {
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const [showCreate, setShowCreate] = useState(false);
-  const [draft, setDraft] = useState({ full_name: '', email: '', password: '', role: 'operator' as 'admin' | 'operator' });
+  const [draft, setDraft] = useState({ full_name: '', email: '', password: '', role: 'operator' as 'admin' | 'operator' | 'reader' | 'reader' });
 
   const loadUsers = useCallback(async () => {
     setLoadingUsers(true); setError('');
@@ -109,18 +109,18 @@ export default function SettingsPanel({ isAdmin }: { isAdmin: boolean }) {
         <label>Nome completo<input value={draft.full_name} onChange={e => setDraft({ ...draft, full_name: e.target.value })} required/></label>
         <label>E-mail de acesso<input type="email" autoComplete="email" value={draft.email} onChange={e => setDraft({ ...draft, email: e.target.value })} required/></label>
         <label>Senha inicial<input type="password" autoComplete="new-password" minLength={8} value={draft.password} onChange={e => setDraft({ ...draft, password: e.target.value })} required/></label>
-        <label>Perfil<select value={draft.role} onChange={e => setDraft({ ...draft, role: e.target.value as 'admin' | 'operator' })}><option value="operator">Operador</option><option value="admin">Administrador</option></select></label>
+        <label>Perfil<select value={draft.role} onChange={e => setDraft({ ...draft, role: e.target.value as 'admin' | 'operator' })}><option value="operator">Operador</option><option value="admin">Administrador</option><option value="reader">Leitor (somente consulta)</option></select></label>
         <button className="primary" disabled={saving}>{saving ? 'Criando...' : 'Criar usuário e login'}</button>
       </form>}
       {loadingUsers ? <p className="empty">Carregando usuários...</p> : <div className="table-wrap"><table><thead><tr><th>USUÁRIO</th><th>PERFIL</th><th>ÚLTIMO LOGIN</th><th>STATUS</th><th>AÇÕES</th></tr></thead><tbody>
         {users.map(user => <tr key={user.id}><td><b>{user.full_name || user.email}</b><br/>{user.email}</td>
-          <td><select aria-label={'Perfil de '+user.email} value={user.role} onChange={e => void updateUser(user.id, { role: e.target.value as 'admin' | 'operator' })}><option value="operator">Operador</option><option value="admin">Administrador</option></select></td>
+          <td><select aria-label={'Perfil de '+user.email} value={user.role} onChange={e => void updateUser(user.id, { role: e.target.value as 'admin' | 'operator' })}><option value="operator">Operador</option><option value="admin">Administrador</option><option value="reader">Leitor</option></select></td>
           <td>{dateTime(user.last_sign_in_at)}</td><td><span className={user.active ? 'status' : 'status status-inactive'}>{user.active ? 'Ativo' : 'Inativo'}</span></td>
           <td><button className="link" disabled={!user.active} onClick={() => void deactivateUser(user.id)}>Desativar</button></td>
         </tr>)}
         {users.length === 0 && <tr><td colSpan={5}>Nenhum usuário vinculado.</td></tr>}
       </tbody></table></div>}
-      <div className="settings-role-note"><ShieldCheck size={16}/><span><b>Administrador:</b> gerencia usuários e configurações. <b>Operador:</b> utiliza as rotinas de prestadores e recibos.</span></div>
+      <div className="settings-role-note"><ShieldCheck size={16}/><span><b>Administrador:</b> gerencia usuários e configurações. <b>Operador:</b> utiliza as rotinas de prestadores e recibos. <b>Leitor:</b> apenas consulta os registros.</span></div>
     </section> : <section className="panel settings-card"><div className="panel-title"><div><h2><UserCog size={18}/> Acesso da conta</h2><p>Seu perfil não possui permissão para gerenciar outros usuários.</p></div></div></section>}
     {error && <div className="error">{error}</div>}
     {message && <div className="success">{message}</div>}
