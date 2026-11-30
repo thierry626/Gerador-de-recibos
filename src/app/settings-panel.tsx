@@ -80,17 +80,7 @@ export default function SettingsPanel({ isAdmin }: { isAdmin: boolean }) {
     } catch (err) { setError(err instanceof Error ? err.message : 'Falha ao atualizar usuário.'); }
   }
 
-  async function deactivateUser(id: string) {
-    if (!window.confirm('Desativar o acesso deste usuário à empresa?')) return;
-    try {
-      const response = await fetch('/api/settings/users', {
-        method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id }),
-      });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || 'Não foi possível desativar o usuário.');
-      setMessage('Acesso desativado.'); await loadUsers();
-    } catch (err) { setError(err instanceof Error ? err.message : 'Falha ao desativar usuário.'); }
-  }
+
 
   return <div className="settings-layout">
     <section className="panel settings-card">
@@ -116,7 +106,7 @@ export default function SettingsPanel({ isAdmin }: { isAdmin: boolean }) {
         {users.map(user => <tr key={user.id}><td><b>{user.full_name || user.email}</b><br/>{user.email}<br/><button className="link" type="button" onClick={() => { const name = window.prompt('Nome completo', user.full_name); if (name !== null && name.trim()) void updateUser(user.id, { full_name: name.trim() }); }}>Editar nome</button></td>
           <td><select aria-label={'Perfil de '+user.email} value={user.role} onChange={e => void updateUser(user.id, { role: e.target.value as 'admin' | 'operator' | 'reader' })}><option value="operator">Operador</option><option value="admin">Administrador</option><option value="reader">Leitor</option></select></td>
           <td>{dateTime(user.last_sign_in_at)}</td><td><span className={user.active ? 'status' : 'status status-inactive'}>{user.active ? 'Ativo' : 'Inativo'}</span></td>
-          <td><button className="link" onClick={() => void updateUser(user.id, { active: !user.active })}>{user.active ? 'Desativar' : 'Reativar'}</button>{user.active&&<button className="link" onClick={() => void deactivateUser(user.id)}>Remover acesso</button>}</td>
+          <td><button className="link" onClick={() => void updateUser(user.id, { active: !user.active })}>{user.active ? 'Desativar' : 'Reativar'}</button></td>
         </tr>)}
         {users.length === 0 && <tr><td colSpan={5}>Nenhum usuário vinculado.</td></tr>}
       </tbody></table></div>}
