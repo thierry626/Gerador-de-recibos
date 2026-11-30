@@ -20,7 +20,7 @@ const errorMessage = (err: unknown, fallback: string): string => {
   return fallback;
 };
 const money = (n: number) => new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(Number(n)||0);
-const formatCpf = (cpf: string): string => { const digits=cpf.replace(/\\D/g,''); return digits.length===11 ? digits.replace(/^(\\d{3})(\\d{3})(\\d{3})(\\d{2})$/,'$1.$2.$3-$4') : cpf; };
+const formatCpf = (cpf: string): string => { const digits=cpf.replace(/\D/g,''); return digits.length===11 ? digits.replace(/^(\d{3})(\d{3})(\d{3})(\d{2})$/,'$1.$2.$3-$4') : cpf; };
 const amountInWords = (amount: number): string => {
   const units = ['zero','um','dois','três','quatro','cinco','seis','sete','oito','nove','dez','onze','doze','treze','quatorze','quinze','dezesseis','dezessete','dezoito','dezenove'];
   const tens = ['','','vinte','trinta','quarenta','cinquenta','sessenta','setenta','oitenta','noventa'];
