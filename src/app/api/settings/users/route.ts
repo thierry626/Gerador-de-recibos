@@ -33,7 +33,7 @@ export async function GET() {
     const { companyId } = await getAdminContext();
     const admin = createAdminClient();
     const [{ data: members, error: membersError }, { data: authUsers, error: usersError }] = await Promise.all([
-      admin.from('company_members').select('user_id,role,active,created_at').eq('company_id', companyId).order('created_at', { ascending: false }),
+      admin.from('company_members').select('user_id,role,active').eq('company_id', companyId),
       admin.auth.admin.listUsers({ page: 1, perPage: 1000 }),
     ]);
     if (membersError) throw membersError;
@@ -47,7 +47,6 @@ export async function GET() {
         full_name: String(authUser?.user_metadata?.full_name || authUser?.user_metadata?.name || ''),
         role: member.role,
         active: member.active,
-        created_at: member.created_at,
         last_sign_in_at: authUser?.last_sign_in_at || null,
       };
     });
