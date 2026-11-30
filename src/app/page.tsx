@@ -147,7 +147,7 @@ export default function Home() {
       if(!m)throw new Error('Associação da empresa não encontrada.');
       const {data:created,error:insertError}=await supabase.from('providers').insert({
         company_id:m.company_id,created_by:u.id,full_name:inlineProvider.full_name.trim(),cpf,
-        phone:inlineProvider.phone.trim()||null,default_daily_rate:Number(inlineProvider.default_daily_rate||0)
+        phone:inlineProvider.phone.trim()||null,default_daily_rate:Number(inlineProvider.default_daily_rate||0),active:true
       }).select('id,full_name,cpf,phone,default_daily_rate,active').single();
       if(insertError)throw insertError;
       const newProvider=created as Provider;
