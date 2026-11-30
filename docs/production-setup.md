@@ -40,6 +40,12 @@ do update set role = 'admin'::app_role, active = true;
 
 Não execute o SQL com um e-mail que não tenha sido previamente confirmado como administrador autorizado da empresa.
 
+## CRUD de recibos e prestadores para todos os usuários
+
+Execute também `supabase/migrations/202611300002_company_member_crud.sql` no SQL Editor do mesmo projeto Supabase. A migration concede SELECT, INSERT, UPDATE e DELETE nas tabelas `providers` e `receipts` somente a membros ativos da empresa correspondente, respeitando o isolamento por `company_id`.
+
+Os perfis `admin`, `operator` e `reader` podem criar, consultar, editar e excluir recibos e prestadores. O perfil `reader` não administra outros usuários nem configurações da empresa.
+
 ## Configurações e perfis
 
 - O menu Configurações permite que cada usuário altere a própria senha.
