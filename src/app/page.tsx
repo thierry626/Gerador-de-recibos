@@ -146,7 +146,20 @@ export default function Home() {
       setInlineProvider({full_name:'',cpf:'',phone:'',default_daily_rate:''});
       setShowInlineProvider(false);
       setNotice('Prestador cadastrado e selecionado no recibo.');
-    } catch(err) { setError(err instanceof Error?err.message:'Não foi possível cadastrar o prestador.'); }
+    } catch(err) {
+      // Supabase/PostgREST errors may be plain objects rather than Error instances.
+      // Preserve the database message (RLS, duplicate CPF, constraints) so the user
+      // can understand why the inline provider registration was rejected.
+      const dbError = err && typeof err === 'object'
+        ? err as { message?: unknown; details?: unknown; hint?: unknown; code?: unknown }
+        : null;
+      const parts = [dbError?.message, dbError?.details, dbError?.hint]
+        .filter((value): value is string => typeof value === 'string' && value.trim().length > 0);
+      const code = typeof dbError?.code === 'string' ? ` (${dbError.code})` : '';
+      setError(parts.length
+        ? `Falha ao cadastrar o prestador${code}: ${parts.join(' — ')}`
+        : err instanceof Error ? err.message : 'Não foi possível cadastrar o prestador. Verifique sua sessão e as permissões de cadastro.');
+    }
     finally { setInlineProviderBusy(false); }
   }
   async function deleteReceipt(){
