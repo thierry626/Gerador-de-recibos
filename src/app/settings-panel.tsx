@@ -110,7 +110,7 @@ export default function SettingsPanel({ isAdmin }: { isAdmin: boolean }) {
         </tr>)}
         {users.length === 0 && <tr><td colSpan={5}>Nenhum usuário vinculado.</td></tr>}
       </tbody></table></div>}
-      <div className="settings-role-note"><ShieldCheck size={16}/><span><b>Administrador:</b> gerencia usuários e configurações. <b>Operador:</b> utiliza as rotinas de prestadores e recibos. <b>Leitor:</b> apenas consulta os registros.</span></div>
+      <div className="settings-role-note"><ShieldCheck size={16}/><span><b>Administrador:</b> gerencia usuários e configurações. <b>Operador:</b> utiliza as rotinas de prestadores e recibos. <b>Leitor:</b> também pode criar, editar e excluir recibos e prestadores; não gerencia usuários.</span></div>
     </section> : <section className="panel settings-card"><div className="panel-title"><div><h2><UserCog size={18}/> Acesso da conta</h2><p>Seu perfil não possui permissão para gerenciar outros usuários.</p></div></div></section>}
     {error && <div className="error">{error}</div>}
     {message && <div className="success">{message}</div>}
