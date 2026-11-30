@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 
-type Role = 'admin' | 'operator';
+type Role = 'admin' | 'operator' | 'reader';
 const jsonError = (message: string, status = 400) => NextResponse.json({ error: message }, { status });
 
 async function getAdminContext() {
@@ -64,7 +64,7 @@ export async function POST(request: Request) {
     const email = body.email?.trim().toLowerCase();
     const password = body.password || '';
     const fullName = body.full_name?.trim() || '';
-    const role: Role = body.role === 'admin' ? 'admin' : 'operator';
+    const role: Role = body.role === 'admin' || body.role === 'reader' ? body.role : 'operator';
     if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return jsonError('Informe um e-mail válido.');
     if (password.length < 8) return jsonError('A senha inicial deve ter pelo menos 8 caracteres.');
     if (!fullName) return jsonError('Informe o nome do usuário.');
@@ -99,7 +99,7 @@ export async function PATCH(request: Request) {
     if (lookupError) throw lookupError;
     if (!membership) return jsonError('Usuário não encontrado nesta empresa.', 404);
     const updates: { role?: Role; active?: boolean } = {};
-    if (body.role) updates.role = body.role === 'admin' ? 'admin' : 'operator';
+    if (body.role) updates.role = body.role === 'admin' || body.role === 'reader' ? body.role : 'operator';
     if (typeof body.active === 'boolean') updates.active = body.active;
     if (Object.keys(updates).length) {
       const { error } = await admin.from('company_members').update(updates).eq('company_id', companyId).eq('user_id', body.id);
