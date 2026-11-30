@@ -94,9 +94,15 @@ export async function PATCH(request: Request) {
     if (body.id === currentUser.id && body.role && body.role !== 'admin') return jsonError('Você não pode remover seu próprio perfil de administrador.');
     const admin = createAdminClient();
     const { data: membership, error: lookupError } = await admin.from('company_members')
-      .select('user_id').eq('company_id', companyId).eq('user_id', body.id).maybeSingle();
+      .select('user_id,role,active').eq('company_id', companyId).eq('user_id', body.id).maybeSingle();
     if (lookupError) throw lookupError;
     if (!membership) return jsonError('Usuário não encontrado nesta empresa.', 404);
+    const removesAdmin = membership.role === 'admin' && membership.active && (body.role === 'operator' || body.role === 'reader' || body.active === false);
+    if (removesAdmin) {
+      const { count, error: countError } = await admin.from('company_members').select('user_id', { count: 'exact', head: true }).eq('company_id', companyId).eq('role', 'admin').eq('active', true);
+      if (countError) throw countError;
+      if ((count || 0) <= 1) return jsonError('A empresa precisa manter pelo menos um administrador ativo.');
+    }
     const updates: { role?: Role; active?: boolean } = {};
     if (body.role) updates.role = body.role === 'admin' || body.role === 'reader' ? body.role : 'operator';
     if (typeof body.active === 'boolean') updates.active = body.active;
@@ -125,6 +131,15 @@ export async function DELETE(request: Request) {
     if (!id) return jsonError('Usuário não informado.');
     if (id === currentUser.id) return jsonError('Você não pode remover seu próprio acesso.');
     const admin = createAdminClient();
+    const { data: membership, error: lookupError } = await admin.from('company_members')
+      .select('role,active').eq('company_id', companyId).eq('user_id', id).maybeSingle();
+    if (lookupError) throw lookupError;
+    if (!membership) return jsonError('Usuário não encontrado nesta empresa.', 404);
+    if (membership.role === 'admin' && membership.active) {
+      const { count, error: countError } = await admin.from('company_members').select('user_id', { count: 'exact', head: true }).eq('company_id', companyId).eq('role', 'admin').eq('active', true);
+      if (countError) throw countError;
+      if ((count || 0) <= 1) return jsonError('A empresa precisa manter pelo menos um administrador ativo.');
+    }
     const { error } = await admin.from('company_members')
       .update({ active: false }).eq('company_id', companyId).eq('user_id', id);
     if (error) throw error;
