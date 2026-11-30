@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import { KeyRound, Plus, RefreshCw, ShieldCheck, UserCog, Users } from 'lucide-react';
 
@@ -15,7 +15,6 @@ const dateTime = (value: string | null) => value
 
 export default function SettingsPanel({ isAdmin }: { isAdmin: boolean }) {
   const supabase = createClient();
-  const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [users, setUsers] = useState<ManagedUser[]>([]);
@@ -26,7 +25,7 @@ export default function SettingsPanel({ isAdmin }: { isAdmin: boolean }) {
   const [showCreate, setShowCreate] = useState(false);
   const [draft, setDraft] = useState({ full_name: '', email: '', password: '', role: 'operator' as 'admin' | 'operator' });
 
-  async function loadUsers() {
+  const loadUsers = useCallback(async () => {
     setLoadingUsers(true); setError('');
     try {
       const response = await fetch('/api/settings/users', { cache: 'no-store' });
@@ -36,9 +35,9 @@ export default function SettingsPanel({ isAdmin }: { isAdmin: boolean }) {
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Falha ao carregar usuários.');
     } finally { setLoadingUsers(false); }
-  }
+  }, []);
 
-  useEffect(() => { if (isAdmin) void loadUsers(); }, [isAdmin]);
+  useEffect(() => { if (isAdmin) void loadUsers(); }, [isAdmin, loadUsers]);
 
   async function changePassword(event: React.FormEvent) {
     event.preventDefault(); setError(''); setMessage('');
@@ -49,7 +48,7 @@ export default function SettingsPanel({ isAdmin }: { isAdmin: boolean }) {
     try {
       const { error: authError } = await supabase.auth.updateUser({ password: newPassword });
       if (authError) throw authError;
-      setCurrentPassword(''); setNewPassword(''); setConfirmPassword('');
+      setNewPassword(''); setConfirmPassword('');
       setMessage('Senha alterada com sucesso.');
     } catch (err) { setError(err instanceof Error ? err.message : 'Não foi possível alterar a senha.'); }
     finally { setSaving(false); }
