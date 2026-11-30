@@ -6,7 +6,7 @@ import { KeyRound, Plus, RefreshCw, ShieldCheck, UserCog, Users } from 'lucide-r
 
 type ManagedUser = {
   id: string; email: string; full_name: string; role: 'admin' | 'operator' | 'reader';
-  active: boolean; created_at: string; last_sign_in_at: string | null;
+  active: boolean; last_sign_in_at: string | null;
 };
 
 const dateTime = (value: string | null) => value
